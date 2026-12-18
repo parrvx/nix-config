@@ -5,6 +5,7 @@
     ../../../shell/bash.nix
     ./git.nix
     ./packages.nix
+    ./passage.nix
   ];
 
   home = {

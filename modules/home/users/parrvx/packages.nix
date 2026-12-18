@@ -8,12 +8,10 @@
   home.packages =
     (lib.filter lib.isDerivation (builtins.attrValues myPkgs))
     ++ (with pkgs; [
-      iamb
       zathura
       anki
+      discord
       weechat
       chromium
-      libreoffice
-      luakit
     ]);
 }

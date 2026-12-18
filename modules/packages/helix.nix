@@ -31,7 +31,10 @@ let
 
   languagesToml = tomlFormat.generate "languages.toml" {
     language-server = {
-      markdown-oxide.command = "markdown-oxide";
+      zk = {
+        command = "zk";
+        args = [ "lsp" ];
+      };
       nil.command = "nil";
       pyright = {
         command = "pyright-langserver";
@@ -41,8 +44,8 @@ let
     language = [
       {
         name = "markdown";
-        language-servers = [ "markdown-oxide" ];
-        roots = [ ".obsidian" ];
+        language-servers = [ "zk" ];
+        roots = [ ".zk" ];
       }
       {
         name = "nix";
@@ -50,7 +53,6 @@ let
       }
       {
         name = "python";
-        # Uses pyright only when inside the python devShell
         language-servers = [ "pyright" ];
       }
     ];
@@ -73,7 +75,7 @@ let
           lib.makeBinPath (
             with pkgs;
             [
-              markdown-oxide
+              zk
               nil
             ]
           )

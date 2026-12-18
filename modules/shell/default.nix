@@ -11,6 +11,7 @@ pkgs.mkShell {
     ++ (with pkgs; [
       nixfmt
       curl
+      zk
     ]);
 
   shellHook = ''

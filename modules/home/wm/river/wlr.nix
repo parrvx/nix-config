@@ -41,7 +41,7 @@ let
     "${lib.getExe pkgs.wlr-which-key} ${configFile}";
 in
 {
-  wayland.windowManager.river.settings.map.normal = [
+  wayland.windowManager.river-classic.settings.map.normal = [
     (
       "Super D spawn '"
       + mkMenu "apps" [
