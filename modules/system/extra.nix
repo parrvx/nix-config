@@ -63,13 +63,10 @@
   services.resolved = {
     enable = true;
     settings.Resolve = {
-      DNSSEC = "true";
-      Domains = [ "~." ];
-      FallbackDNS = [
-        "9.9.9.9#dns.quad9.net"
-        "1.1.1.1#cloudflare-dns.com"
-      ];
+      DNSSEC = "allow-downgrade";
       DNSOverTLS = "true";
+      Cache = "true";
+      CacheFromLocalhost = "true";
     };
   };
 

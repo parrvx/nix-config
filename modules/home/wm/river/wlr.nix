@@ -132,12 +132,12 @@ in
         {
           key = "r";
           desc = "Rebuild";
-          cmd = "${footclient} -H -e bash -c 'nh os switch ${config.home.homeDirectory}/nix-config -H nixos && nh home switch ${config.home.homeDirectory}/nix-config -c parrvx@nixos'";
+          cmd = "${footclient} -H -e bash -c 'nh os switch ${config.home.homeDirectory}/nix-config -H nixos && nh home switch ${config.home.homeDirectory}/nix-config -c parrvx@nixos && echo \"Complete!!!\"'";
         }
         {
           key = "c";
           desc = "Clean";
-          cmd = "${footclient} -H -e bash -c 'rm -rf ${config.home.homeDirectory}/.local/share/Trash/files/* ${config.home.homeDirectory}/.local/share/Trash/info/* && nh clean all'";
+          cmd = "${footclient} -H -e bash -c 'rm -rf ${config.home.homeDirectory}/.local/share/Trash/files/* ${config.home.homeDirectory}/.local/share/Trash/info/* && nh clean all && echo \"Complete!!!\"'";
         }
       ]
       + "'"

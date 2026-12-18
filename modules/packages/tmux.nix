@@ -5,10 +5,15 @@
   ...
 }:
 let
+  # ~/.bashrc already sources shellEnv.initScript via Home Manager.
+  # Fall back to sourcing it directly only if ~/.bashrc does not exist (e.g., isolated environments).
   tmuxBashRc = pkgs.writeText "tmux-bashrc" ''
     [ -f /etc/bashrc ] && source /etc/bashrc
-    [ -f ~/.bashrc ] && source ~/.bashrc
-    source ${shellEnv.initScript}
+    if [ -f ~/.bashrc ]; then
+      source ~/.bashrc
+    else
+      source ${shellEnv.initScript}
+    fi
   '';
 
   tmuxSessionizer = pkgs.writeShellScriptBin "tmux-sk-switch" ''

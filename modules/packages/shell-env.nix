@@ -18,6 +18,19 @@ let
 
   cliBinPath = lib.makeBinPath cliPackages;
 
+  # Pre-compile shell integrations in the Nix Store at build time (zero subshells on startup)
+  zoxideInit = pkgs.runCommand "zoxide-init.sh" { } ''
+    ${pkgs.zoxide}/bin/zoxide init bash >$out
+  '';
+
+  carapaceInit = pkgs.runCommand "carapace-init.sh" { } ''
+    ${pkgs.carapace}/bin/carapace _carapace bash >$out
+  '';
+
+  skimInit = pkgs.runCommand "skim-init.sh" { } ''
+    ${pkgs.skim}/bin/sk --shell bash --shell-bindings >$out
+  '';
+
   initScript = pkgs.writeText "nixos-shell-init.sh" ''
     export PATH="${cliBinPath}:$PATH"
     export EDITOR="hx"
@@ -40,10 +53,10 @@ let
 
     export SKIM_CTRL_R_OPTS="--preview 'echo {}' --preview-window down:3:hidden:wrap --bind '?:toggle-preview'"
 
-    # Tool integrations
-    eval "$(${pkgs.zoxide}/bin/zoxide init bash)"
-    eval "$(${pkgs.carapace}/bin/carapace _carapace bash)"
-    eval "$(${pkgs.skim}/bin/sk --shell bash --shell-bindings)"
+    # Tool integrations (instant loading via pre-compiled static scripts)
+    source ${zoxideInit}
+    source ${carapaceInit}
+    source ${skimInit}
 
     # Aliases & Yazi wrapper
     alias l="ls -la --color=auto"
@@ -51,7 +64,7 @@ let
     alias ..="cd .."
     alias ...="cd ../.."
     alias rb="cd ~/nix-config && nh os switch -H nixos && nh home switch -c parrvx@nixos"
-    alias nfmt="cd ~/nix-config && nix fmt . && nix flake check . && git add ."
+    alias nfmt="cd ~/nix-config && git add . && nix fmt . && nix flake check . && git add ."
 
     function y() {
       local tmp cwd

@@ -13,5 +13,8 @@
       anki
       weechat
       chromium
+      libreoffice
+      luakit
+      firefox
     ]);
 }

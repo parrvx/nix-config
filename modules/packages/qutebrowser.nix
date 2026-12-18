@@ -146,6 +146,11 @@ let
     config.bind("<Ctrl-p>", "completion-item-focus prev", mode="command")
     c.content.blocking.method = "both"
     c.tabs.show = "never"
+    c.qt.args = [
+      "enable-gpu-rasterization",
+      "enable-zero-copy",
+      "ignore-gpu-blocklist",
+    ]
   '';
 
   qutebrowserWithConfig = pkgs.symlinkJoin {

@@ -8,10 +8,11 @@
     ../../system/extra.nix
     ../../system/pentest.nix
     ../../system/fpv.nix
+    ../../system/xmpp.nix
     ./hardware-configuration.nix
   ];
 
-  # Fast EFI bootloader
+  # Fast EFI bootloader and low-latency Zen kernel
   boot = {
     loader = {
       systemd-boot = {
@@ -22,16 +23,44 @@
       efi.canTouchEfiVariables = true;
     };
 
+    kernelPackages = pkgs.linuxPackages_zen;
+
+    # Parallel systemd initrd and Early KMS for AMD GPU
+    initrd = {
+      kernelModules = [ "amdgpu" ];
+    };
+
+    # Mount /tmp in RAM (tmpfs) for fast builds and reduced NVMe wear
+    tmp = {
+      useTmpfs = true;
+      tmpfsSize = "50%";
+    };
+
     kernelParams = [ "amd_pstate=active" ];
 
     kernel.sysctl = {
+      # Memory & zram tuning
       "vm.swappiness" = 180;
+      "vm.page-cluster" = 0; # Read 1 page at a time (zero read-ahead overhead on zram)
       "vm.watermark_boost_factor" = 0;
       "vm.watermark_scale_factor" = 125;
+      "vm.dirty_background_ratio" = 5;
+      "vm.dirty_ratio" = 10;
+
+      # Low-latency networking (TCP BBR + Fair Queueing)
+      "net.core.default_qdisc" = "fq";
+      "net.ipv4.tcp_congestion_control" = "bbr";
+      "net.ipv4.tcp_fastopen" = 3;
     };
   };
 
-  # Prevents waiting for network on boot
+  # eBPF userspace scheduler optimized for low latency and interactivity
+  services.scx-loader = {
+    enable = true;
+    config.default_sched = "scx_lavd";
+  };
+
+  # Prevent waiting for network on boot
   systemd.services.NetworkManager-wait-online.enable = false;
 
   # AMD Hardware, Power, and Graphics (VA-API / Vulkan)
@@ -41,16 +70,32 @@
     enable32Bit = true;
   };
 
-  # NVMe optimization
+  environment.sessionVariables = {
+    MESA_SHADER_CACHE_MAX_SIZE = "4G";
+  };
+
+  # NVMe optimization (disable unnecessary kernel I/O scheduling on NVMe queues)
   fileSystems."/".options = [ "noatime" ];
   services.fstrim.enable = true;
+  services.udev.extraRules = ''
+    ACTION=="add|change", KERNEL=="nvme[0-9]*", ATTR{queue/scheduler}="none"
+  '';
 
   # Low-latency RAM compression (lz4) + OOM protection
   zramSwap = {
     enable = true;
     algorithm = "lz4";
     memoryPercent = 50;
+    priority = 100;
   };
+
+  # Keep disk swap at lowest priority (reserved strictly for hibernation/overflow)
+  swapDevices = lib.mkForce [
+    {
+      device = "/dev/disk/by-uuid/dba03ad9-c3ac-47f2-81f6-a5e0c614801e";
+      priority = 0;
+    }
+  ];
 
   services.earlyoom = {
     enable = true;
@@ -74,7 +119,7 @@
     extraGroups = [ "wheel" ];
   };
 
-  # System, log, and Nix Store cleanup
+  # System, log, and Nix Store optimization
   environment.defaultPackages = lib.mkForce [ ];
   documentation = {
     enable = false;
@@ -94,6 +139,12 @@
         "nix-command"
         "flakes"
       ];
+      auto-optimise-store = true;
+      max-jobs = "auto";
+      cores = 0;
+      builders-use-substitutes = true;
+      keep-outputs = true;
+      keep-derivations = true;
     };
     optimise.automatic = true;
   };
