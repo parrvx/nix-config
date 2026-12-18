@@ -15,6 +15,5 @@
       chromium
       libreoffice
       luakit
-      firefox
     ]);
 }

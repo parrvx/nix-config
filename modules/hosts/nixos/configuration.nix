@@ -8,7 +8,7 @@
     ../../system/extra.nix
     ../../system/pentest.nix
     ../../system/fpv.nix
-    ../../system/xmpp.nix
+    # ../../system/xmpp.nix
     ./hardware-configuration.nix
   ];
 
