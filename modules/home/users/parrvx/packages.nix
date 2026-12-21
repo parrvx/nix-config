@@ -13,5 +13,6 @@
       discord
       weechat
       chromium
+      dino
     ]);
 }

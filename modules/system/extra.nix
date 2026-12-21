@@ -8,6 +8,7 @@
   imports = [
     ../home/wm/river/system.nix
     ./autologin.nix
+    ./wireguard.nix
   ];
 
   # Lightweight low-latency audio

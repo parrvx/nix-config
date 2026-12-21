@@ -117,6 +117,9 @@
   users.users.parrvx = {
     isNormalUser = true;
     extraGroups = [ "wheel" ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGvVe2XbuMdkYVMG5k9e9oQ2+RS3jXu1CUSiE53cJejk nix-on-droid@localhost"
+    ];
   };
 
   # System, log, and Nix Store optimization

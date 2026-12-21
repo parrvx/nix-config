@@ -6,29 +6,6 @@
   ...
 }:
 let
-  # Password menu script via Fuzzel with isolated PATH
-  passageMenu = pkgs.writeShellScriptBin "passage-menu" ''
-    export PASSAGE_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
-    export PASSAGE_DIR="$HOME/.passage"
-
-    export PATH="${
-      pkgs.lib.makeBinPath [
-        pkgs.passage
-        pkgs.fuzzel
-        pkgs.wl-clipboard-rs
-        pkgs.libnotify
-        pkgs.findutils
-        pkgs.gnused
-      ]
-    }:$PATH"
-
-    SECRET=$(find "$PASSAGE_DIR" -type f -name "*.age" | sed "s|^$PASSAGE_DIR/||; s|\.age$||" | fuzzel --dmenu -p "  Passage: ")
-    if [ -n "$SECRET" ]; then
-      passage -c "$SECRET"
-      notify-send "Passage" "Password for '$SECRET' copied to clipboard!"
-    fi
-  '';
-
   # Dynamically generates bindings for tags 1..9 + tag 0 (all)
   tagBindings =
     builtins.concatLists (
@@ -52,7 +29,7 @@ let
     ];
 in
 {
-  wayland.windowManager.river = {
+  wayland.windowManager.river-classic = {
     enable = true;
 
     # Ensures systemd --user receives the Wayland environment once per session
@@ -108,7 +85,7 @@ in
           "Super X spawn fuzzel"
           "Super W spawn qutebrowser"
           "Super+Shift Return spawn '${pkgs.foot}/bin/footclient -e ${lib.getExe myPkgs.mytmux} new-session'"
-          "Super+Shift P spawn '${passageMenu}/bin/passage-menu'"
+          "Super+Shift P spawn passage-menu"
           "Super+Shift S spawn 'grim -g \"$(slurp)\" - | wl-copy'"
           "Super+Shift R spawn '~/.config/river/init'"
           "Super+Alt Return spawn footclient"
