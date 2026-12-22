@@ -11,6 +11,26 @@
     ./wireguard.nix
   ];
 
+  time.timeZone = "America/Sao_Paulo";
+  i18n.defaultLocale = "pt_BR.UTF-8";
+
+  nix = {
+    settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+    };
+  };
+
+  # Low-latency RAM compression (zstd) + OOM protection
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 50;
+    priority = 100;
+  };
+
   # Lightweight low-latency audio
   security.rtkit.enable = true;
   services.pipewire = {
@@ -36,7 +56,6 @@
 
   environment.systemPackages = with pkgs; [
     libnotify
-    tor-browser
     torsocks
   ];
 

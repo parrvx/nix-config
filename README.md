@@ -1,6 +1,6 @@
 # nix-config
 
-Declarative and modular **NixOS** and **Home Manager** configuration based on Flakes (`nixos-unstable`), focused on minimalism, low latency, network privacy, and memory efficiency with **River** (Wayland) and a **Matrix (`#13f507`)** theme.
+Declarative and modular **NixOS** and **Home Manager** configuration based on Flakes (`nixos-unstable`), focused on minimalism, low latency, network privacy, and memory efficiency with **River** (Wayland) and a **DedSec (`#00f0ff`)** theme.
 
 ![nightcitty](./assets/nightcitty.jpg)
 
@@ -32,7 +32,7 @@ Settings applied to both the installed system and the Live ISO:
 
 * **MAC Address Spoofing:** Automatic MAC address randomization in `NetworkManager` when connecting to Wi-Fi or Ethernet networks (keeping standard scanning for compatibility with Realtek/MediaTek chipsets).
 * **Encrypted DNS:** `systemd-resolved` configured with **DNS-over-TLS** (`Quad9` and `Cloudflare`) and DNSSEC validation.
-* **On-Demand Tor:** Active Tor client service (`127.0.0.1:9050`), paired with `tor-browser` and `torsocks` for anonymous routing via terminal (`torsocks <command>`).
+* **On-Demand Tor:** Active Tor client service (`127.0.0.1:9050`), paired with `torsocks` for anonymous routing via terminal (`torsocks <command>`).
 * **Firewall, Firmware & Isolation (Live ISO):** Firewall enabled by default; on the Live ISO, `enableRedistributableFirmware` ensures broad Wi-Fi card support, while `udisks2` and `avahi` are disabled to prevent automatic mounting of internal host disks and local network discovery.
 
 ---
@@ -66,12 +66,10 @@ Isolated profiles selectable directly from the boot menu (`systemd-boot`):
 
 ### Build the ISO Image
 
-To build the custom ISO (with River, Home Manager, Wi-Fi firmware, copied flake, and cached `devShells` for offline use):
+To build the custom ISO (with River, Home Manager, Wi-Fi firmware, copied flake, and cached default `devShell` for offline use):
 
 ```bash
 nix build ~/nix-config#iso
-
-
 ```
 
 The `.iso` file will be generated in `result/iso/`.
@@ -82,8 +80,6 @@ Replace `/dev/sdX` with the correct device identified via `lsblk`:
 
 ```bash
 sudo dd if=result/iso/*.iso of=/dev/sdX bs=4M status=progress oflag=sync
-
-
 ```
 
 ### Connect to Wi-Fi on Live USB
@@ -91,9 +87,7 @@ sudo dd if=result/iso/*.iso of=/dev/sdX bs=4M status=progress oflag=sync
 Open the terminal (`Super + Shift + Enter`) and run:
 
 ```bash
-nmtui
-
-
+sudo nmtui
 ```
 
 ### Install on a New Machine
@@ -103,9 +97,7 @@ nmtui
 3. Run the built-in installation script:
 
 ```bash
-sudo nixos-install
-
-
+sudo nixos-config-install
 ```
 
 *(Default password for user `parrvx` in the Live environment: `nixos`)*
@@ -117,12 +109,10 @@ sudo nixos-install
 Load heavy tools only when needed without cluttering the global system:
 
 ```bash
-nix develop ~/nix-config#default   # Base utilities: gitui, delta, yazi, skim, carapace, zoxide
+nix develop ~/nix-config#default   # Base utilities: nixfmt, curl and zk.
 nix develop ~/nix-config#python    # Python 3 (Polars, DuckDB), Pyright, and Typst
 nix develop ~/nix-config#rust      # Rustc, Cargo, rust-analyzer, Clippy, Rustfmt, and Rustlings
 nix develop ~/nix-config#pentest   # Nmap, Masscan, Gobuster, FFuf, SQLMap, Burp, ZAP, Metasploit, Hashcat, etc.
-
-
 ```
 
 ---
@@ -140,7 +130,7 @@ nix develop ~/nix-config#pentest   # Nmap, Masscan, Gobuster, FFuf, SQLMap, Burp
 ### Applications and Utilities
 
 * `Super + X`: Application launcher (**Fuzzel**)
-* `Super + W`: Web browser (**Firefox**)
+* `Super + W`: Web browser (**Qutebrowser**)
 * `Super + Shift + Enter`: New lightweight terminal (`footclient`)
 * `Super + Shift + P`: Password manager (**Passage** via Fuzzel)
 * `Super + Shift + S`: Area screenshot to clipboard (`grim` + `slurp`)

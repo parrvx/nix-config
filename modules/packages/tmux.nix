@@ -6,7 +6,7 @@
 }:
 let
   # ~/.bashrc already sources shellEnv.initScript via Home Manager.
-  # Fall back to sourcing it directly only if ~/.bashrc does not exist (e.g., isolated environments).
+  # Fall back to sourcing it directly only if ~/.bashrc does not exist (e.g., standalone runs).
   tmuxBashRc = pkgs.writeText "tmux-bashrc" ''
     [ -f /etc/bashrc ] && source /etc/bashrc
     if [ -f ~/.bashrc ]; then
@@ -18,8 +18,8 @@ let
 
   tmuxSessionizer = pkgs.writeShellScriptBin "tmux-sk-switch" ''
     TARGET=$(tmux list-windows -a -F "#{session_name}:#{window_index} - #{window_name} (#{pane_current_path})" \
-      | sk --reverse --border rounded --prompt="  Tmux Switch: " \
-      | awk '{print $1}')
+      | ${pkgs.skim}/bin/sk --reverse --border rounded --prompt="  Tmux Switch: " \
+      | ${pkgs.gawk}/bin/awk '{print $1}')
     if [ -n "$TARGET" ]; then
       tmux switch-client -t "$TARGET"
     fi
@@ -28,10 +28,10 @@ let
   tmuxConf = pkgs.writeText "tmux.conf" ''
     set -g default-shell ${pkgs.bashInteractive}/bin/bash
     set -g default-command "${pkgs.bashInteractive}/bin/bash --rcfile ${tmuxBashRc} -i"
-    set -g default-terminal "xterm-256color"
-    set -ga terminal-overrides ",xterm-256color:Tc"
 
-    set-environment -g PATH "${shellEnv.binPath}:/run/current-system/sw/bin:/etc/profiles/per-user/$USER/bin"
+    # Use modern tmux-256color terminfo and enable TrueColor (24-bit RGB) for Foot
+    set -g default-terminal "tmux-256color"
+    set -as terminal-features ",xterm-256color:RGB"
 
     # DedSec visual theme
     set -g status-position top
@@ -73,7 +73,7 @@ let
 
     # Vi-style copy mode integrated with Wayland clipboard
     bind -T copy-mode-vi v send-keys -X begin-selection
-    bind -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "wl-copy"
+    bind -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "${pkgs.wl-clipboard-rs}/bin/wl-copy"
   '';
 
   tmuxWithConfig = pkgs.symlinkJoin {
@@ -82,8 +82,7 @@ let
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/tmux \
-        --add-flags "-f ${tmuxConf}" \
-        --prefix PATH : ${shellEnv.binPath}
+        --add-flags "-f ${tmuxConf}"
     '';
   };
 in

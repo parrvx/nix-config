@@ -10,9 +10,5 @@
     ++ (with pkgs; [
       zathura
       anki
-      discord
-      weechat
-      chromium
-      dino
     ]);
 }

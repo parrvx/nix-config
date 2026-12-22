@@ -74,9 +74,6 @@ in
   services.avahi.enable = lib.mkForce false;
   services.udisks2.enable = lib.mkForce false;
 
-  time.timeZone = "America/Sao_Paulo";
-  i18n.defaultLocale = "pt_BR.UTF-8";
-
   # Includes proprietary firmware (Intel, Realtek, Broadcom, MediaTek) for Wi-Fi support on Live USB
   hardware = {
     enableRedistributableFirmware = true;
@@ -84,13 +81,6 @@ in
       enable = true;
       enable32Bit = true;
     };
-  };
-
-  # On Live USB, zram helps significantly since / runs in RAM (tmpfs)
-  zramSwap = {
-    enable = true;
-    algorithm = "lz4";
-    memoryPercent = 50;
   };
 
   # Copies your flake source code into the ISO at /home/parrvx/nix-config
@@ -104,12 +94,7 @@ in
   # Pre-loads devShells into the ISO Nix Store so they work offline
   system.extraDependencies = [
     inputs.self.devShells.x86_64-linux.default.inputDerivation
-    inputs.self.devShells.x86_64-linux.pentest.inputDerivation
   ];
 
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
   system.stateVersion = "26.05";
 }

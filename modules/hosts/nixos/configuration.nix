@@ -17,7 +17,7 @@
     loader = {
       systemd-boot = {
         enable = true;
-        configurationLimit = 5;
+        configurationLimit = 3;
       };
       timeout = 1;
       efi.canTouchEfiVariables = true;
@@ -64,7 +64,6 @@
   systemd.services.NetworkManager-wait-online.enable = false;
 
   # AMD Hardware, Power, and Graphics (VA-API / Vulkan)
-  services.power-profiles-daemon.enable = true;
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
@@ -80,14 +79,6 @@
   services.udev.extraRules = ''
     ACTION=="add|change", KERNEL=="nvme[0-9]*", ATTR{queue/scheduler}="none"
   '';
-
-  # Low-latency RAM compression (lz4) + OOM protection
-  zramSwap = {
-    enable = true;
-    algorithm = "lz4";
-    memoryPercent = 50;
-    priority = 100;
-  };
 
   # Keep disk swap at lowest priority (reserved strictly for hibernation/overflow)
   swapDevices = lib.mkForce [
@@ -106,11 +97,7 @@
   # Network and Localization
   networking = {
     hostName = "nixos";
-    networkmanager.enable = true;
   };
-
-  time.timeZone = "America/Sao_Paulo";
-  i18n.defaultLocale = "pt_BR.UTF-8";
 
   # User and Session Permissions
   security.polkit.enable = true;
@@ -126,9 +113,6 @@
   environment.defaultPackages = lib.mkForce [ ];
   documentation = {
     enable = false;
-    nixos.enable = false;
-    man.enable = false;
-    info.enable = false;
   };
 
   services.journald.settings.Journal = {
@@ -138,18 +122,11 @@
 
   nix = {
     settings = {
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
       auto-optimise-store = true;
       max-jobs = "auto";
       cores = 0;
       builders-use-substitutes = true;
-      keep-outputs = true;
-      keep-derivations = true;
     };
-    optimise.automatic = true;
   };
 
   system.stateVersion = "26.05";

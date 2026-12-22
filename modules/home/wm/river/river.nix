@@ -1,7 +1,6 @@
 {
   lib,
   myPkgs,
-  pkgs,
   theme,
   ...
 }:
@@ -43,6 +42,7 @@ in
       "QT_QPA_PLATFORM" = "wayland;xcb";
       "QT_WAYLAND_DISABLE_WINDOWDECORATION" = "1";
       "MOZ_ENABLE_WAYLAND" = "1";
+      "NIXOS_OZONE_WL" = "1";
       "_JAVA_AWT_WM_NONREPARENTING" = "1";
     };
 
@@ -84,11 +84,10 @@ in
           # Apps and utilities (uses footclient instead of foot to save RAM)
           "Super X spawn fuzzel"
           "Super W spawn qutebrowser"
-          "Super+Shift Return spawn '${pkgs.foot}/bin/footclient -e ${lib.getExe myPkgs.mytmux} new-session'"
+          "Super+Shift Return spawn 'footclient -e ${lib.getExe myPkgs.mytmux} new-session'"
           "Super+Shift P spawn passage-menu"
           "Super+Shift S spawn 'grim -g \"$(slurp)\" - | wl-copy'"
           "Super+Shift R spawn '~/.config/river/init'"
-          "Super+Alt Return spawn footclient"
 
           # Audio
           "Super+Alt = spawn 'pulsemixer --change-volume +5'"

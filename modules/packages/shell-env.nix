@@ -28,7 +28,7 @@ let
   '';
 
   skimInit = pkgs.runCommand "skim-init.sh" { } ''
-    ${pkgs.skim}/bin/sk --shell bash --shell-bindings >$out
+    ${pkgs.skim}/bin/sk --shell bash --shell-bindings | grep -v '^complete ' >$out
   '';
 
   initScript = pkgs.writeText "nixos-shell-init.sh" ''
@@ -55,12 +55,11 @@ let
 
     # Tool integrations (instant loading via pre-compiled static scripts)
     source ${zoxideInit}
-    source ${carapaceInit}
     source ${skimInit}
+    source ${carapaceInit}
 
     # Aliases & Yazi wrapper
     alias l="ls -la --color=auto"
-    alias fzf="sk"
     alias ..="cd .."
     alias ...="cd ../.."
     alias rb="cd ~/nix-config && nh os switch -H nixos && nh home switch -c parrvx@nixos"
